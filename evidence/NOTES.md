@@ -14,3 +14,6 @@ The separate HTTP walkthrough uses a fresh SQLite database and records case O-10
 ## Material AI assistance
 
 ChatGPT helped turn the existing assignment requirements into implementation slices and generated initial Python, console, tests, and report text. During development, checks led to tightening stale-write handling, keeping a draft pending after an unanswered phone call, and using an intake grace period without inventing a customer-interest date. The prototype was executed with controlled fixture data. This record describes the development performed in the workspace and makes no claim of a student-run review or a stakeholder evaluation of the finished app.
+
+## December 4 revision check
+On Windows with Python 3.13.3, 13 of 14 tests passed. The added test exercised an email-only case and a phone-only case, checking each allowed channel and each unavailable channel. The localhost HTTP test and separate HTTP demo encountered WinError 10013 when opening the connection. The earlier 13-test run and sample JSON refer to the original revision. Browser timings and the failed-channel screenshot are pending. ChatGPT helped revise the diagram, report, regression test and verification instructions.

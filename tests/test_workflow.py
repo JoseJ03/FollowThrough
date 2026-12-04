@@ -47,6 +47,22 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(RuleError, "captured contact"):
             self.action("draft", case_id, channel="Outlook email")
 
+    def test_one_contact_enables_only_the_matching_channel(self):
+        for field, value, channel, unavailable in (
+            ("email", "advisor@example.invalid", "Outlook email", "Store phone"),
+            ("phone", "555-0100", "Store phone", "Outlook email"),
+        ):
+            with self.subTest(field=field):
+                case_id = self.store.intake("alex", {
+                    "kind": "quote", "customer": "Fictional shopper", field: value
+                })
+                self.assertFalse(any("No contact info" in reason
+                                     for reason in self.detail(case_id)["reasons"]))
+                with self.assertRaisesRegex(RuleError, "captured contact"):
+                    self.action("draft", case_id, channel=unavailable)
+                self.action("draft", case_id, channel=channel)
+                self.assertEqual(channel, self.detail(case_id)["draft"]["channel"])
+
     def test_quote_active_promotion_interest_cutoff_and_customer_timeframe(self):
         self.assertIn("Quote eligible · active promotion", self.detail(2)["reasons"])
         self.assertFalse(self.detail(4)["reasons"])

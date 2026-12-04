@@ -4,6 +4,10 @@ FollowThrough gives appliance sales advisors a shared worklist for open orders a
 
 ## Run locally
 
+**GitHub repository:** [Insert published repository URL]
+
+After publication, choose **Code → HTTPS** on the repository page, copy its URL, and run `git clone <copied-url>` in Git Bash. Open the cloned folder in your terminal. For a downloaded ZIP, extract it and open the folder containing `app.py`.
+
 Requires Python 3.10 or newer and a web browser. Git is required to clone the repository. There are no third-party Python packages, API keys, or cloud services.
 
 ```bash
@@ -26,6 +30,10 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Run commands from the proje
 
 ## Architecture
 
+![How case data reaches the worklist and drafting module, and how the advisor's action returns to history](docs/architecture.png)
+
+The missing-contact flag appears only when both email and phone are blank. With one contact method on file, the advisor can draft and log outreach through that method. A case can still be due for another reason, such as an active promotion.
+
 - The browser calls a loopback HTTP server using explicit demo roles.
 - `workflow.py` owns intake, deterministic rules, coverage, case transitions, and a SQLite record with append-only case history. Writes and the corresponding history event commit together. A version check rejects stale edits.
 - `drafting.py` uses weighted nearest-neighbor classification over six fictional labeled examples. It chooses a message outline from case-type and context flags. The renderer adds only the selected case’s name and eligible dates. It performs no external calls. Its style and generalization are intentionally limited.
@@ -41,6 +49,8 @@ python evidence/run_demo.py
 The second command runs a fresh localhost demonstration through the HTTP API and writes the observed history to standard output. Compare it with [the sample case history](evidence/case-1-history.json). Times and seeded calendar dates vary by run. [Validation and AI development notes](evidence/NOTES.md) map the demonstration to the assignment.
 
 ## Prototype limits
+
+Use the [browser validation worksheet](evidence/browser-check.md) to record a fresh-clone run, shift-start timings and the failed-outreach screen. See the [solution design report](docs/FollowThrough_Revised_Report.pdf) for the stakeholder evidence and design decisions.
 
 The role switch is a demo interface. SQLite uses local storage and the loopback server uses HTTP. Use the fictional seed records and fictional inputs only. The prototype has no retailer order feed, Outlook or telephone integration, secure identity service, production encryption, or live performance study. A **sent** record reflects a named advisor’s simulated confirmation. A recent quote-interest flag means fewer than 14 elapsed days. An open quote without a promotion or known interest uses intake as the start of a 14-day grace period.
 
