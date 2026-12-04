@@ -1,7 +1,7 @@
 """SQLite case intake, worklist rules and human-controlled transitions."""
 import json
 import sqlite3
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import date, datetime, timedelta, timezone
 
 from drafting import generate
@@ -12,8 +12,7 @@ CHANNELS = {"Outlook email": "email", "Store phone": "phone"}
 OUTCOMES = {"Reached", "No answer", "Resolved", "Escalated", "Channel failed"}
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cases (
- id INTEGER PRIMARY KEY, version INTEGER NOT NULL DEFAULT 1, payload TEXT NOT NULL,
- UNIQUE(id)
+ id INTEGER PRIMARY KEY, version INTEGER NOT NULL DEFAULT 1, payload TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS history (
  id INTEGER PRIMARY KEY, case_id INTEGER NOT NULL REFERENCES cases(id),
@@ -85,10 +84,14 @@ def worklist_reasons(case, today, lead_days):
         promotion = bool(case["promo_end"] and case["promo_end"] >= today.isoformat())
         interest = bool(case["last_interest"] and
                         0 <= (today - date.fromisoformat(case["last_interest"])).days < 14)
+        new_without_promotion = (not case["promo_end"] and not case["last_interest"] and
+                                 0 <= (today - date.fromisoformat(case["created"])).days < 14)
         if promotion:
             reasons.append("Quote eligible · active promotion")
         if interest:
             reasons.append("Quote eligible · recent customer interest")
+        if new_without_promotion:
+            reasons.append("Quote eligible · within 14 days of intake")
         if case["future_date"]:
             reasons.append("Quote eligible · advisor recorded purchase timeframe")
     return reasons
@@ -100,17 +103,12 @@ class Store:
 
     @contextmanager
     def connection(self, write=False):
-        with sqlite3.connect(self.path) as conn:
+        with closing(sqlite3.connect(self.path)) as conn, conn:
             conn.row_factory = sqlite3.Row
             conn.execute("PRAGMA foreign_keys = ON")
-            try:
-                if write:
-                    conn.execute("BEGIN IMMEDIATE")
-                yield conn
-            finally:
-                # The outer sqlite context commits or rolls back.
-                pass
-        conn.close()
+            if write:
+                conn.execute("BEGIN IMMEDIATE")
+            yield conn
 
     def initialize(self):
         with self.connection() as conn:
@@ -151,9 +149,7 @@ class Store:
             raise RuleError("A customer display name is required.")
         case.update({key: day(data, key) for key in
                      ("date", "communicated", "promo_end", "last_interest", "future_date")})
-        if kind == "quote" and not case["last_interest"]:
-            case["last_interest"] = self.today().isoformat()
-        case.update(kind=kind, owner=actor, status="open", escalated=False,
+        case.update(kind=kind, created=self.today().isoformat(), owner=actor, status="open", escalated=False,
                     delivery_checked=False, draft=None)
         case_id = conn.execute("INSERT INTO cases(payload) VALUES (?)",
                                (json.dumps(case),)).lastrowid

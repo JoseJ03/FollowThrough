@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FollowThrough</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="bar"><a href="/" class="brand">FollowThrough</a>
+    <label class="role">Demo role
+      <select id="actor">
+        <option value="alex">Alex Rivera · Advisor</option>
+        <option value="sam">Sam Patel · Advisor</option>
+        <option value="morgan">Morgan Lee · Supervisor</option>
+      </select>
+    </label></div>
+  </header>
+  <main>
+    <div class="intro">
+      <div><h1>Appliance follow-up</h1><p id="summary">Loading cases…</p></div>
+      <button id="new-case" type="button">New case</button>
+    </div>
+    <p id="notice" role="status" hidden></p>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="worklist">
+        <div class="section-head"><h2 id="worklist">Worklist</h2>
+          <label class="sr-only" for="view">Case filter</label>
+          <select id="view"><option value="due">Needs attention</option><option value="all">All visible cases</option></select>
+        </div>
+        <div id="cases"></div>
+      </section>
+      <section id="detail" class="panel" aria-label="Case workspace"></section>
+    </div>
+    <footer>Prototype using fictional cases. Log simulated outreach after the advisor’s action.</footer>
+  </main>
+</body>
+</html>
