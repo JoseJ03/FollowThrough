@@ -254,3 +254,17 @@ $("actor").onchange = () => refresh(null, true).catch(error => notice(error.mess
 $("view").onchange = renderList;
 $("new-case").onclick = () => newCase();
 refresh().catch(error => notice(error.message));
+
+// Update worklist badges without replacing an advisor's unsaved form.
+setInterval(async () => {
+  const role = $("actor").value;
+  try {
+    const latest = await api("cases");
+    if (role === $("actor").value) {
+      snapshot = latest;
+      renderList();
+    }
+  } catch (error) {
+    notice(error.message);
+  }
+}, 60000);

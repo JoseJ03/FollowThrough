@@ -1,0 +1,65 @@
+{
+  "case_id": 1,
+  "source_reference": "O-1042",
+  "history": [
+    {
+      "actor": "alex",
+      "at": "2026-12-04T16:08:46+00:00",
+      "action": "intake",
+      "detail": {
+        "kind": "order",
+        "reference": "O-1042"
+      }
+    },
+    {
+      "actor": "alex",
+      "at": "2026-12-04T16:08:46+00:00",
+      "action": "draft",
+      "detail": {
+        "channel": "Outlook email",
+        "outline": "delivery",
+        "features": {
+          "order": true,
+          "quote": false,
+          "date_change": false,
+          "concern": false,
+          "future_date": false
+        }
+      }
+    },
+    {
+      "actor": "alex",
+      "at": "2026-12-04T16:08:46+00:00",
+      "action": "outreach",
+      "detail": {
+        "channel": "Outlook email",
+        "outcome": "Channel failed",
+        "note": "Simulated Outlook outage.",
+        "draft_used": false,
+        "duplicate_acknowledged": false
+      }
+    },
+    {
+      "actor": "alex",
+      "at": "2026-12-04T16:08:46+00:00",
+      "action": "outreach",
+      "detail": {
+        "channel": "Outlook email",
+        "outcome": "Reached",
+        "note": "",
+        "draft_used": true,
+        "duplicate_acknowledged": true
+      }
+    },
+    {
+      "actor": "alex",
+      "at": "2026-12-04T16:08:46+00:00",
+      "action": "close",
+      "detail": {
+        "disposition": "resolved",
+        "note": "Synthetic customer confirmed delivery timing.",
+        "linked_order": ""
+      }
+    }
+  ]
+}

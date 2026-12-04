@@ -334,11 +334,13 @@ class Store:
         if previous and data.get("acknowledge") is not True:
             raise RuleError("Review the earlier outreach warning and acknowledge the repeat attempt.", 409)
         draft = case["draft"]
+        draft_confirmed = False
         if data.get("use_draft") is True:
             body = clean(data, "body", 1500)
             if not draft or draft["state"] != "draft" or channel != draft["channel"] or not body:
                 raise RuleError("Review the pending draft and choose its original channel.")
-            if outcome != "Channel failed":
+            draft_confirmed = outcome != "Channel failed" and (channel != "Store phone" or outcome != "No answer")
+            if draft_confirmed:
                 draft.update(body=body, state="sent")
         if outcome == "Escalated":
             case["escalated"] = True
@@ -349,5 +351,5 @@ class Store:
             case.update(communicated=case["date"], delivery_checked=True)
         case["status"] = "in_progress"
         return {"channel": channel, "outcome": outcome, "note": note,
-                "draft_used": data.get("use_draft") is True and outcome != "Channel failed",
+                "draft_used": draft_confirmed,
                 "duplicate_acknowledged": bool(previous)}
