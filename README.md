@@ -4,7 +4,7 @@ FollowThrough gives appliance sales advisors a shared worklist for open orders a
 
 ## Run locally
 
-**GitHub repository:** [Insert published repository URL]
+**GitHub repository:** https://github.com/JoseJ03/FollowThrough
 
 After publication, choose **Code → HTTPS** on the repository page, copy its URL, and run `git clone <copied-url>` in Git Bash. Open the cloned folder in your terminal. For a downloaded ZIP, extract it and open the folder containing `app.py`.
 
